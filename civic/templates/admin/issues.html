@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}All Issues{% endblock %}
+{% block content %}
+{% from "_macros.html" import badge %}
+<h1>All reported issues</h1>
+<form method="get" class="filters">
+  <input name="q" value="{{ q }}" placeholder="Search title, location, citizen or CIV-0001" aria-label="Search">
+  <select name="status" aria-label="Status">
+    <option value="">All statuses</option>
+    {% for s in STATUSES %}<option value="{{ s }}" {{ 'selected' if status == s }}>{{ s }}</option>{% endfor %}
+  </select>
+  <select name="category" aria-label="Type">
+    <option value="">All types</option>
+    {% for c in CATEGORIES %}<option value="{{ c }}" {{ 'selected' if category == c }}>{{ c }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-small" type="submit">Filter</button>
+  <a class="btn btn-small btn-ghost" href="{{ url_for('admin.issues') }}">Clear</a>
+</form>
+{% if issues %}
+<div class="card flush">
+  <table class="table">
+    <thead><tr><th>Ref</th><th>Issue</th><th>Location</th><th>Reported by</th><th>Assigned to</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for i in issues %}
+      <tr>
+        <td data-label="Ref"><a href="{{ url_for('admin.issue_manage', issue_id=i.id) }}">{{ issue_code(i.id) }}</a></td>
+        <td data-label="Issue">{{ i.title }}<br><span class="muted small">{{ i.category }} &middot; {{ i.created_at|dt }}</span></td>
+        <td data-label="Location">{{ i.location }}</td>
+        <td data-label="Reported by">{{ i.reporter }}</td>
+        <td data-label="Assigned to">{{ i.assigned_dept or '-' }}</td>
+        <td data-label="Status">{{ badge(i.status) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}<div class="card empty"><p class="muted">No issues match your filters.</p></div>{% endif %}
+{% endblock %}

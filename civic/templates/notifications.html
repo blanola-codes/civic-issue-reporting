@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+{% from "_macros.html" import csrf %}
+<div class="page-head">
+  <h1>Notifications</h1>
+  {% if unread_count %}
+  <form method="post" action="{{ url_for('main.read_all_notifications') }}">{{ csrf() }}<button class="btn btn-ghost" type="submit">Mark all as read</button></form>
+  {% endif %}
+</div>
+{% if items %}
+<ul class="notif-list card flush">
+  {% for n in items %}
+  <li class="{{ '' if n.is_read else 'unread' }}">
+    <a href="{{ url_for('main.open_notification', nid=n.id) }}">
+      <span class="msg">{{ n.message }}</span>
+      <span class="muted small">{{ n.created_at|dt }}{% if not n.is_read %} &middot; <strong>New</strong>{% endif %}</span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="card empty"><p class="muted">You have no notifications yet.</p></div>
+{% endif %}
+{% endblock %}

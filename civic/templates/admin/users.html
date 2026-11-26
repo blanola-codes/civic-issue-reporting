@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Citizens{% endblock %}
+{% block content %}
+<h1>Registered citizens</h1>
+{% if users %}
+<div class="card flush">
+  <table class="table">
+    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Area</th><th>Reports</th><th>Joined</th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr>
+        <td data-label="Name">{{ u.name }}</td><td data-label="Email">{{ u.email }}</td><td data-label="Phone">{{ u.phone or '-' }}</td>
+        <td data-label="Area">{{ u.area or '-' }}</td><td data-label="Reports">{{ u.issue_count }}</td><td data-label="Joined">{{ u.created_at|dt }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}<div class="card empty"><p class="muted">No citizens have registered yet.</p></div>{% endif %}
+{% endblock %}

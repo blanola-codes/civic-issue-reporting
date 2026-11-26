@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Announcements{% endblock %}
+{% block content %}
+{% from "_macros.html" import csrf %}
+<h1>Announcements</h1>
+<div class="grid two">
+  <section class="card">
+    <h2>Publish a new announcement</h2>
+    <form method="post" novalidate>
+      {{ csrf() }}
+      <label for="title">Title</label>
+      <input id="title" name="title" value="{{ form.title }}" maxlength="100" required>
+      <label for="body">Details</label>
+      <textarea id="body" name="body" rows="5" maxlength="1000" required>{{ form.body }}</textarea>
+      <button class="btn" type="submit">Publish</button>
+    </form>
+  </section>
+  <section>
+    <h2>Published</h2>
+    {% for a in items %}
+    <article class="card announcement">
+      <h3>{{ a.title }}</h3><p>{{ a.body }}</p>
+      <p class="muted small">{{ a.created_at|dt }}</p>
+      <form method="post" action="{{ url_for('admin.delete_announcement', aid=a.id) }}" data-confirm="Delete this announcement?">{{ csrf() }}<button class="btn btn-small btn-danger" type="submit">Delete</button></form>
+    </article>
+    {% else %}<div class="card empty"><p class="muted">Nothing published yet.</p></div>{% endfor %}
+  </section>
+</div>
+{% endblock %}

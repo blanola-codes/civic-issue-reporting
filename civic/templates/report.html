@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Report an Issue{% endblock %}
+{% block content %}
+{% from "_macros.html" import csrf %}
+<section class="card form-card">
+  <h1>Report a civic issue</h1>
+  <p class="muted">Give as much detail as you can so the authorities can act quickly.</p>
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {{ csrf() }}
+    <label for="category">Issue type</label>
+    <select id="category" name="category" required>
+      <option value="">Choose a type...</option>
+      {% for c in CATEGORIES %}<option value="{{ c }}" {{ 'selected' if form.category == c }}>{{ c }}</option>{% endfor %}
+    </select>
+
+    <label for="title">Short title</label>
+    <input id="title" name="title" value="{{ form.title }}" maxlength="100" required placeholder="e.g. Large pothole near the bus stop">
+
+    <label for="description">Description</label>
+    <textarea id="description" name="description" rows="5" maxlength="1000" required data-counter="1000" placeholder="What is the problem? How long has it been there? Is it dangerous?">{{ form.description }}</textarea>
+    <p class="hint counter" data-counter-for="description"></p>
+
+    <label for="location">Location</label>
+    <input id="location" name="location" value="{{ form.location }}" maxlength="200" required placeholder="Street, landmark or area">
+
+    <label for="photo">Photo <span class="muted">(optional, up to 4 MB)</span></label>
+    <input id="photo" name="photo" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+    <img id="photo-preview" class="preview" alt="" hidden>
+
+    <div class="actions">
+      <button class="btn" type="submit">Submit report</button>
+      <a class="btn btn-ghost" href="{{ url_for('main.dashboard') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

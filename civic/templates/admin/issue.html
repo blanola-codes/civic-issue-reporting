@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ issue_code(issue.id) }}{% endblock %}
+{% block content %}
+{% from "_macros.html" import badge, csrf, timeline, stars %}
+<p><a href="{{ url_for('admin.issues') }}">&larr; Back to all issues</a></p>
+<div class="grid two-wide">
+  <section class="card">
+    <div class="page-head tight">
+      <div><span class="muted small">{{ issue_code(issue.id) }} &middot; {{ issue.category }}</span><h1>{{ issue.title }}</h1></div>
+      {{ badge(issue.status) }}
+    </div>
+    <p class="pre">{{ issue.description }}</p>
+    <dl class="details">
+      <dt>Location</dt><dd>{{ issue.location }}</dd>
+      <dt>Reported on</dt><dd>{{ issue.created_at|dt }}</dd>
+      <dt>Reported by</dt><dd>{{ issue.reporter }} &middot; {{ issue.reporter_email }}{% if issue.reporter_phone %} &middot; {{ issue.reporter_phone }}{% endif %}</dd>
+      <dt>Assigned to</dt><dd>{% if issue.assigned_dept %}{{ issue.assigned_dept }}{% if issue.assigned_officer %} ({{ issue.assigned_officer }}){% endif %}{% else %}Not assigned yet{% endif %}</dd>
+    </dl>
+    {% if issue.photo %}<img class="photo" src="{{ url_for('main.photo', filename=issue.photo) }}" alt="Photo of the reported issue">{% endif %}
+
+    {% if feedback %}
+    <h2>Citizen feedback</h2>
+    <p>{{ stars(feedback.rating) }}</p>
+    {% if feedback.message %}<p class="pre">{{ feedback.message }}</p>{% endif %}
+    {% endif %}
+  </section>
+
+  <aside>
+    <section class="card">
+      <h2>Manage this issue</h2>
+      {% if allowed %}
+      <form method="post" novalidate>
+        {{ csrf() }}
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          <option value="{{ issue.status }}" selected>{{ issue.status }} (keep current)</option>
+          {% for s in allowed %}<option value="{{ s }}">Change to: {{ s }}</option>{% endfor %}
+        </select>
+        <label for="dept">Assign to department</label>
+        <select id="dept" name="dept">
+          <option value="">{{ '- keep as is -' if issue.assigned_dept else '- not assigned -' }}</option>
+          {% for d in departments %}<option value="{{ d }}" {{ 'selected' if d == issue.assigned_dept }}>{{ d }}</option>{% endfor %}
+        </select>
+        {% if not issue.assigned_dept and suggested %}<p class="hint">Suggested for this issue type: {{ suggested }}</p>{% endif %}
+        <label for="officer">Officer in charge <span class="muted">(optional)</span></label>
+        <input id="officer" name="officer" value="{{ issue.assigned_officer or '' }}" maxlength="80">
+        <label for="remark">Remark for the citizen <span class="muted">(required when rejecting)</span></label>
+        <textarea id="remark" name="remark" rows="3" maxlength="500"></textarea>
+        <button class="btn full" type="submit">Update &amp; notify citizen</button>
+      </form>
+      {% else %}
+        <p class="muted">This issue is <strong>{{ issue.status }}</strong> and is closed.</p>
+      {% endif %}
+    </section>
+    <section class="card">
+      <h2>Status timeline</h2>
+      {{ timeline(updates) }}
+    </section>
+  </aside>
+</div>
+{% endblock %}

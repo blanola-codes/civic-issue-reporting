@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ issue_code(issue.id) }}{% endblock %}
+{% block content %}
+{% from "_macros.html" import badge, csrf, timeline, stars %}
+<p><a href="{{ url_for('main.my_issues') }}">&larr; Back to my reports</a></p>
+<div class="grid two-wide">
+  <section class="card">
+    <div class="page-head tight">
+      <div><span class="muted small">{{ issue_code(issue.id) }} &middot; {{ issue.category }}</span><h1>{{ issue.title }}</h1></div>
+      {{ badge(issue.status) }}
+    </div>
+    <p class="pre">{{ issue.description }}</p>
+    <dl class="details">
+      <dt>Location</dt><dd>{{ issue.location }}</dd>
+      <dt>Reported on</dt><dd>{{ issue.created_at|dt }}</dd>
+      <dt>Assigned to</dt><dd>{% if issue.assigned_dept %}{{ issue.assigned_dept }}{% if issue.assigned_officer %} ({{ issue.assigned_officer }}){% endif %}{% else %}Not assigned yet{% endif %}</dd>
+    </dl>
+    {% if issue.photo %}<img class="photo" src="{{ url_for('main.photo', filename=issue.photo) }}" alt="Photo of the reported issue">{% endif %}
+  </section>
+
+  <aside>
+    <section class="card">
+      <h2>Status timeline</h2>
+      {{ timeline(updates) }}
+    </section>
+
+    {% if issue.status == 'Resolved' %}
+    <section class="card">
+      <h2>Your feedback</h2>
+      {% if feedback %}
+        <p>{{ stars(feedback.rating) }}</p>
+        {% if feedback.message %}<p class="pre">{{ feedback.message }}</p>{% endif %}
+        <p class="muted small">Submitted {{ feedback.created_at|dt }}</p>
+      {% else %}
+        <p class="muted">This issue was resolved. How did we do?</p>
+        <form method="post" action="{{ url_for('main.issue_feedback', issue_id=issue.id) }}">
+          {{ csrf() }}
+          <fieldset class="rating">
+            <legend class="sr">Rating</legend>
+            {% for n in [5,4,3,2,1] %}
+              <input type="radio" id="r{{ n }}" name="rating" value="{{ n }}"><label for="r{{ n }}" title="{{ n }} star{{ 's' if n > 1 }}">&#9733;</label>
+            {% endfor %}
+          </fieldset>
+          <label for="message">Comments <span class="muted">(optional)</span></label>
+          <textarea id="message" name="message" rows="3" maxlength="500"></textarea>
+          <button class="btn" type="submit">Send feedback</button>
+        </form>
+      {% endif %}
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

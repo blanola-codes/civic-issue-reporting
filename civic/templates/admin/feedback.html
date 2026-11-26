@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Citizen Feedback{% endblock %}
+{% block content %}
+{% from "_macros.html" import stars %}
+<h1>Citizen feedback</h1>
+<div class="grid two">
+  <section>
+    <h2>Issue resolution ratings</h2>
+    {% for f in issue_fb %}
+      <article class="card">
+        <p>{{ stars(f.rating) }} <a href="{{ url_for('admin.issue_manage', issue_id=f.issue_id) }}">{{ issue_code(f.issue_id) }}</a> {{ f.issue_title }}</p>
+        {% if f.message %}<p class="pre">{{ f.message }}</p>{% endif %}
+        <p class="muted small">{{ f.who }} &middot; {{ f.created_at|dt }}</p>
+      </article>
+    {% else %}<div class="card empty"><p class="muted">No ratings yet.</p></div>{% endfor %}
+  </section>
+  <section>
+    <h2>Suggestions about community services</h2>
+    {% for s in suggestions %}
+      <article class="card"><span class="tag">{{ s.topic }}</span><p class="pre">{{ s.message }}</p><p class="muted small">{{ s.who }} &middot; {{ s.created_at|dt }}</p></article>
+    {% else %}<div class="card empty"><p class="muted">No suggestions yet.</p></div>{% endfor %}
+  </section>
+</div>
+{% endblock %}

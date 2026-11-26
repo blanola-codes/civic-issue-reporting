@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+{% from "_macros.html" import badge, icon %}
+<div class="page-head"><div><h1>Authority dashboard</h1><p class="muted">Overview of all reported civic issues.</p></div>
+  <a class="btn" href="{{ url_for('admin.issues', status='Reported') }}">Review new reports</a></div>
+
+<section class="grid stats">
+  <div class="stat card"><span class="stat-ico">{{ icon('list') }}</span><span class="num">{{ total }}</span><span>Total issues</span></div>
+  <a class="stat card" href="{{ url_for('admin.issues', status='Reported') }}"><span class="stat-ico">{{ icon('alert') }}</span><span class="num">{{ by_status['Reported'] }}</span><span>Awaiting verification</span></a>
+  <a class="stat card" href="{{ url_for('admin.issues') }}"><span class="stat-ico">{{ icon('tool') }}</span><span class="num">{{ by_status['Assigned'] + by_status['In Progress'] }}</span><span>Assigned / in progress</span></a>
+  <a class="stat card" href="{{ url_for('admin.issues', status='Resolved') }}"><span class="stat-ico">{{ icon('check') }}</span><span class="num">{{ by_status['Resolved'] }}</span><span>Resolved</span></a>
+</section>
+
+<div class="grid two">
+  <section class="card">
+    <h2>Issues by status</h2>
+    {% for s, n in by_status.items() %}
+    <div class="bar-row"><span>{{ s }}</span><div class="bar"><div class="fill s-{{ s|slug }}" style="width: {{ (n * 100 / total) if total else 0 }}%"></div></div><strong>{{ n }}</strong></div>
+    {% endfor %}
+  </section>
+  <section class="card">
+    <h2>Issues by type</h2>
+    {% for c, n in by_category.items() %}
+    <div class="bar-row"><span>{{ c }}</span><div class="bar"><div class="fill neutral" style="width: {{ (n * 100 / total) if total else 0 }}%"></div></div><strong>{{ n }}</strong></div>
+    {% endfor %}
+    <p class="muted small">Registered citizens: {{ citizens }}{% if rating %} &middot; Average resolution rating: {{ '%.1f'|format(rating) }}/5{% endif %}</p>
+  </section>
+</div>
+
+<h2>Latest reports</h2>
+{% if recent %}
+<div class="card flush">
+  <table class="table">
+    <thead><tr><th>Ref</th><th>Issue</th><th>Reported by</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for i in recent %}
+      <tr>
+        <td data-label="Ref"><a href="{{ url_for('admin.issue_manage', issue_id=i.id) }}">{{ issue_code(i.id) }}</a></td>
+        <td data-label="Issue">{{ i.title }}<br><span class="muted small">{{ i.category }} &middot; {{ i.created_at|dt }}</span></td>
+        <td data-label="Reported by">{{ i.reporter }}</td>
+        <td data-label="Status">{{ badge(i.status) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}<div class="card empty"><p class="muted">No issues have been reported yet.</p></div>{% endif %}
+{% endblock %}

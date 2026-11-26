@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+{% from "_macros.html" import csrf %}
+<h1>My profile</h1>
+<div class="grid two">
+  <section class="card">
+    <h2>Personal details</h2>
+    <form method="post" action="{{ url_for('main.profile') }}" novalidate>
+      {{ csrf() }}
+      <label for="email">Email <span class="muted">(cannot be changed)</span></label>
+      <input id="email" value="{{ g.user.email }}" disabled>
+      <label for="name">Full name</label>
+      <input id="name" name="name" value="{{ g.user.name }}" required maxlength="60">
+      <label for="phone">Phone</label>
+      <input id="phone" name="phone" type="tel" value="{{ g.user.phone or '' }}" maxlength="15">
+      <label for="area">Area / ward</label>
+      <input id="area" name="area" value="{{ g.user.area or '' }}" maxlength="60">
+      <label for="address">Address</label>
+      <textarea id="address" name="address" rows="3" maxlength="200">{{ g.user.address or '' }}</textarea>
+      <button class="btn" type="submit">Save profile</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Change password</h2>
+    <form method="post" action="{{ url_for('main.change_password') }}" novalidate>
+      {{ csrf() }}
+      <label for="current">Current password</label>
+      <input id="current" name="current" type="password" required autocomplete="current-password">
+      <label for="new">New password</label>
+      <input id="new" name="new" type="password" required minlength="8" autocomplete="new-password">
+      <p class="hint">At least 8 characters, with a letter and a number.</p>
+      <label for="confirm">Confirm new password</label>
+      <input id="confirm" name="confirm" type="password" required autocomplete="new-password">
+      <button class="btn" type="submit">Change password</button>
+    </form>
+  </section>
+</div>
+<details class="card account-info">
+  <summary>Account details</summary>
+  <dl class="details">
+    <dt>Member since</dt><dd>{{ g.user.created_at|dt }}</dd>
+    <dt>Account type</dt><dd>{{ 'Authority / Admin' if g.user.role == 'admin' else 'Citizen' }}</dd>
+    <dt>Email</dt><dd>{{ g.user.email }}</dd>
+  </dl>
+</details>
+{% endblock %}

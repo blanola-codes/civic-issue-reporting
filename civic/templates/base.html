@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Home{% endblock %} &middot; CivicConnect</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+{% from "_macros.html" import csrf, icon %}
+<header class="topbar">
+  <div class="container nav">
+    <a class="brand" href="{{ url_for('main.index') }}"><span class="logo">{{ icon('pin') }}</span><span>CivicConnect</span></a>
+    <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false">&#9776;</button>
+    <nav class="links" id="nav-links">
+      {% if g.user %}
+        {% if g.user.role == 'admin' %}
+          <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('admin.issues') }}">Issues</a>
+          <a href="{{ url_for('admin.feedback') }}">Feedback</a>
+          <a href="{{ url_for('admin.announcements') }}">Announcements</a>
+          <a href="{{ url_for('admin.users') }}">Citizens</a>
+        {% else %}
+          <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('main.report') }}">Report Issue</a>
+          <a href="{{ url_for('main.my_issues') }}">My Reports</a>
+          <a href="{{ url_for('main.suggestions') }}">Suggestions</a>
+        {% endif %}
+        <a href="{{ url_for('main.notifications') }}" class="bell">Notifications{% if unread_count %}<span class="count">{{ unread_count }}</span>{% endif %}</a>
+        <a href="{{ url_for('main.profile') }}">{{ g.user.name.split()[0] }}</a>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="inline">{{ csrf() }}<button class="link-btn" type="submit">Log out</button></form>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Log in</a>
+        <a class="btn btn-small" href="{{ url_for('auth.register') }}">Register</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flashes">
+        {% for category, message in messages %}
+          <div class="flash {{ category }}" role="alert">{{ message }}<button type="button" class="flash-close" aria-label="Dismiss">&times;</button></div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <a class="brand brand-sm" href="{{ url_for('main.index') }}"><span class="logo">{{ icon('pin') }}</span><span>CivicConnect</span></a>
+    <p>&copy; {{ current_year() }} CivicConnect. All rights reserved.</p>
+  </div>
+</footer>
+</body>
+</html>

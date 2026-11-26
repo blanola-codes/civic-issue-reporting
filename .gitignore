@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+venv311/
+
+# Local data created when the app runs (never commit these)
+instance/
+
+# Vercel / editor
+.vercel/
+.env
+.vscode/

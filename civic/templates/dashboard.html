@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard{% endblock %}
+{% block content %}
+{% from "_macros.html" import badge, icon %}
+<div class="page-head">
+  <div><h1>Hello, {{ g.user.name.split()[0] }}</h1><p class="muted">Here is a summary of the issues you reported.</p></div>
+  <a class="btn" href="{{ url_for('main.report') }}">+ Report an issue</a>
+</div>
+
+<section class="grid stats">
+  <a class="stat card" href="{{ url_for('main.my_issues') }}"><span class="stat-ico">{{ icon('list') }}</span><span class="num">{{ total }}</span><span>Total reports</span></a>
+  <a class="stat card" href="{{ url_for('main.my_issues', status='Reported') }}"><span class="stat-ico">{{ icon('clock') }}</span><span class="num">{{ counts['Reported'] }}</span><span>Awaiting review</span></a>
+  <a class="stat card" href="{{ url_for('main.my_issues') }}"><span class="stat-ico">{{ icon('tool') }}</span><span class="num">{{ counts['Assigned'] + counts['In Progress'] + counts['Verified'] }}</span><span>Being handled</span></a>
+  <a class="stat card" href="{{ url_for('main.my_issues', status='Resolved') }}"><span class="stat-ico">{{ icon('check') }}</span><span class="num">{{ counts['Resolved'] }}</span><span>Resolved</span></a>
+</section>
+
+<div class="grid two">
+  <section>
+    <h2>Recent reports</h2>
+    {% if recent %}
+    <div class="card flush">
+      <table class="table">
+        <thead><tr><th>Ref</th><th>Issue</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for i in recent %}
+          <tr>
+            <td><a href="{{ url_for('main.issue_detail', issue_id=i.id) }}">{{ issue_code(i.id) }}</a></td>
+            <td>{{ i.title }}<br><span class="muted small">{{ i.category }} &middot; {{ i.created_at|dt }}</span></td>
+            <td>{{ badge(i.status) }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="card empty"><p>You have not reported any issues yet.</p><a class="btn" href="{{ url_for('main.report') }}">Report your first issue</a></div>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>Announcements</h2>
+    {% for a in announcements %}
+      <article class="card announcement"><h3>{{ a.title }}</h3><p>{{ a.body }}</p><p class="muted small">{{ a.created_at|dt }}</p></article>
+    {% else %}
+      <div class="card empty"><p class="muted">No announcements right now.</p></div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

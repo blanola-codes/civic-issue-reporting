@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Suggestions{% endblock %}
+{% block content %}
+{% from "_macros.html" import csrf %}
+<h1>Feedback &amp; suggestions</h1>
+<p class="muted">Tell the authorities how community services can be improved.</p>
+<div class="grid two">
+  <section class="card">
+    <h2>Send a suggestion</h2>
+    <form method="post" novalidate>
+      {{ csrf() }}
+      <label for="topic">Topic</label>
+      <select id="topic" name="topic" required>
+        <option value="">Choose a topic...</option>
+        {% for t in topics %}<option value="{{ t }}" {{ 'selected' if form.topic == t }}>{{ t }}</option>{% endfor %}
+      </select>
+      <label for="message">Your suggestion</label>
+      <textarea id="message" name="message" rows="5" maxlength="1000" required data-counter="1000">{{ form.message }}</textarea>
+      <p class="hint counter" data-counter-for="message"></p>
+      <button class="btn" type="submit">Send suggestion</button>
+    </form>
+    <p class="muted small">Want to rate a specific resolved issue? Open it from <a href="{{ url_for('main.my_issues', status='Resolved') }}">My Reports</a>.</p>
+  </section>
+  <section>
+    <h2>Your previous suggestions</h2>
+    {% for s in mine %}
+      <article class="card"><span class="tag">{{ s.topic }}</span><p class="pre">{{ s.message }}</p><p class="muted small">{{ s.created_at|dt }}</p></article>
+    {% else %}
+      <div class="card empty"><p class="muted">You have not sent any suggestions yet.</p></div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

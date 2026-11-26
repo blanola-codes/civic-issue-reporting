@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Report problems. Track progress.{% endblock %}
+{% block content %}
+{% from "_macros.html" import icon %}
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">Civic issue reporting</span>
+    <h1>Fix your neighbourhood, <span class="accent">one report at a time.</span></h1>
+    <p class="lead">Report potholes, garbage, damaged roads, streetlight faults and water issues in under a minute. Follow every step until the problem is solved.</p>
+    <div class="cta-row">
+      <a class="btn btn-lg" href="{{ url_for('auth.register') }}">Get started</a>
+      <a class="btn btn-ghost btn-lg" href="{{ url_for('auth.login') }}">Log in</a>
+    </div>
+    <div class="trust">
+      <div><strong>{{ stats.total }}</strong><span>issues reported</span></div>
+      <div><strong>{{ stats.resolved }}</strong><span>issues resolved</span></div>
+      <div><strong>24/7</strong><span>online reporting</span></div>
+    </div>
+  </div>
+  <div class="hero-visual" aria-hidden="true">
+    <div class="mock">
+      <div class="mock-head"><span class="mock-code">CIV-0128</span><span class="badge s-in-progress">In Progress</span></div>
+      <h3>Streetlight not working</h3>
+      <p class="muted small">5th Cross, Ward 2</p>
+      <ol class="timeline mini">
+        <li><span class="dot s-reported"></span><div><strong>Reported</strong></div></li>
+        <li><span class="dot s-verified"></span><div><strong>Verified</strong></div></li>
+        <li><span class="dot s-assigned"></span><div><strong>Assigned to Electricity Dept.</strong></div></li>
+        <li><span class="dot s-in-progress"></span><div><strong>Work in progress</strong></div></li>
+      </ol>
+    </div>
+    <div class="mock-toast">{{ icon('bell') }}<span>Your report has been verified</span></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>Everything in one place</h2><p class="muted">A simple, transparent way for citizens and authorities to work together.</p></div>
+  <div class="features">
+    <div class="feature"><span class="f-ico">{{ icon('file') }}</span><h3>Report easily</h3><p class="muted">Choose the issue type, add details, location and a photo.</p></div>
+    <div class="feature"><span class="f-ico">{{ icon('shield') }}</span><h3>Verified by authorities</h3><p class="muted">Every report is reviewed and assigned to the right department.</p></div>
+    <div class="feature"><span class="f-ico">{{ icon('bell') }}</span><h3>Stay informed</h3><p class="muted">Get a notification at every step, from verification to resolution.</p></div>
+    <div class="feature"><span class="f-ico">{{ icon('star') }}</span><h3>Share feedback</h3><p class="muted">Rate the outcome and suggest ways to improve local services.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>How it works</h2></div>
+  <div class="steps">
+    <div class="step"><span class="step-n">1</span><h3>Report</h3><p class="muted">Describe the problem and where it is.</p></div>
+    <div class="step"><span class="step-n">2</span><h3>Review &amp; assign</h3><p class="muted">Authorities verify it and assign a department.</p></div>
+    <div class="step"><span class="step-n">3</span><h3>Track &amp; resolve</h3><p class="muted">Follow the timeline until it is fixed, then leave feedback.</p></div>
+  </div>
+</section>
+
+{% if announcements %}
+<section class="section">
+  <div class="section-head"><h2>Announcements</h2></div>
+  {% for a in announcements %}
+  <article class="card announcement"><h3>{{ a.title }}</h3><p>{{ a.body }}</p><p class="muted small">{{ a.created_at|dt }}</p></article>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}
